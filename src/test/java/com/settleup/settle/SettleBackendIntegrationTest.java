@@ -50,8 +50,14 @@ class SettleBackendIntegrationTest {
     @Test
     @DisplayName("Full end-to-end workflow covers auth, groups, invitations, expenses, balances, simplify, settlements, dashboard, notifications, and CORS")
     void fullBackendChecklistIntegrationFlow() throws Exception {
-        // 1. CORS configuration verification (preflight OPTIONS) & static frontend serving
+        // 1. CORS configuration verification (preflight OPTIONS) & React SPA serving
+        mockMvc.perform(get("/"))
+                .andExpect(status().isOk());
+
         mockMvc.perform(get("/index.html"))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/login"))
                 .andExpect(status().isOk());
 
         mockMvc.perform(options("/api/v1/auth/login")

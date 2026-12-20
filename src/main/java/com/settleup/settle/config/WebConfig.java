@@ -1,14 +1,18 @@
 package com.settleup.settle.config;
 
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.core.io.Resource;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
-import org.springframework.web.servlet.config.annotation.ViewControllerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+import org.springframework.web.servlet.resource.PathResourceResolver;
+
+import java.io.IOException;
 
 /**
- * Serves the integrated frontend static assets directly from {@code frontend/}
- * on the same origin as the Spring Boot API ({@code http://localhost:8080})
- * while keeping standalone frontend dev servers (e.g. port 5500) supported via CORS.
+ * Serves the compiled React SPA bundle from {@code classpath:/static/} and falls back
+ * non-API client-side routes (such as {@code /dashboard} or {@code /groups/1})
+ * to {@code index.html} so React Router works on full page reloads.
  */
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
@@ -16,11 +20,20 @@ public class WebConfig implements WebMvcConfigurer {
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
         registry.addResourceHandler("/**")
-                .addResourceLocations("file:frontend/", "classpath:/static/");
-    }
-
-    @Override
-    public void addViewControllers(ViewControllerRegistry registry) {
-        registry.addViewController("/").setViewName("forward:/index.html");
+                .addResourceLocations("classpath:/static/")
+                .resourceChain(true)
+                .addResolver(new PathResourceResolver() {
+                    @Override
+                    protected Resource getResource(String resourcePath, Resource location) throws IOException {
+                        if (resourcePath.startsWith("api/")) {
+                            return null;
+                        }
+                        Resource requested = location.createRelative(resourcePath);
+                        if (requested.exists() && requested.isReadable()) {
+                            return requested;
+                        }
+                        return new ClassPathResource("/static/index.html");
+                    }
+                });
     }
 }
