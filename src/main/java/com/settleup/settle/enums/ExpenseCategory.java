@@ -6,6 +6,7 @@ package com.settleup.settle.enums;
 public enum ExpenseCategory {
     FOOD,
     TRAVEL,
+    RENT,
     ACCOMMODATION,
     UTILITIES,
     SHOPPING,

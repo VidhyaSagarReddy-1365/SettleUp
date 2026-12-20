@@ -2,8 +2,12 @@ package com.settleup.settle.service;
 
 import com.settleup.settle.dto.request.CreateSettlementRequest;
 import com.settleup.settle.dto.request.RespondSettlementRequest;
+import com.settleup.settle.dto.response.DebtSimplificationResponse;
 import com.settleup.settle.dto.response.MemberBalanceResponse;
+import com.settleup.settle.dto.response.PendingSettlementPlanResponse;
+import com.settleup.settle.dto.response.SettlementOverviewResponse;
 import com.settleup.settle.dto.response.SettlementResponse;
+import com.settleup.settle.dto.response.SimplifiedDebtResponse;
 import com.settleup.settle.entity.ExpenseGroup;
 import com.settleup.settle.entity.GroupMember;
 import com.settleup.settle.entity.Settlement;
@@ -25,6 +29,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -43,6 +48,7 @@ public class SettlementService {
     private final GroupMemberRepository groupMemberRepository;
     private final GroupService groupService;
     private final BalanceService balanceService;
+    private final DebtSimplificationService debtSimplificationService;
     private final NotificationService notificationService;
     private final UserService userService;
 
@@ -173,6 +179,80 @@ public class SettlementService {
                 .stream()
                 .map(SettlementService::toResponse)
                 .toList();
+    }
+
+    /**
+     * Builds the authenticated user's cross-group settlement overview containing
+     * simplified outgoing amounts due, pending settlements awaiting confirmation,
+     * and settled/rejected payment history.
+     *
+     * @return aggregated {@link SettlementOverviewResponse}
+     */
+    @Transactional(readOnly = true)
+    public SettlementOverviewResponse getMySettlementOverview() {
+        Long currentUserId = userService.getCurrentUserId();
+        List<GroupMember> memberships = groupMemberRepository.findActiveMembershipsForUser(currentUserId);
+        if (memberships.isEmpty()) {
+            return new SettlementOverviewResponse(List.of(), List.of(), List.of(), List.of());
+        }
+
+        List<Long> groupIds = memberships.stream()
+                .map(m -> m.getGroup().getId())
+                .toList();
+
+        List<Settlement> recentSettlements = settlementRepository.findRecentByGroupIds(groupIds);
+        List<SettlementResponse> awaitingConfirmation = new ArrayList<>();
+        List<SettlementResponse> history = new ArrayList<>();
+        List<SettlementResponse> allInvolvingUser = new ArrayList<>();
+
+        for (Settlement s : recentSettlements) {
+            boolean involvesUser = s.getSender().getId().equals(currentUserId)
+                    || s.getReceiver().getId().equals(currentUserId);
+            if (!involvesUser) {
+                continue;
+            }
+            SettlementResponse dto = toResponse(s);
+            allInvolvingUser.add(dto);
+            if (s.getStatus() == SettlementStatus.PENDING) {
+                awaitingConfirmation.add(dto);
+            } else {
+                history.add(dto);
+            }
+        }
+
+        List<PendingSettlementPlanResponse> pendingToPay = new ArrayList<>();
+        for (GroupMember membership : memberships) {
+            ExpenseGroup group = membership.getGroup();
+            DebtSimplificationResponse plan = debtSimplificationService.simplifyGroupDebts(group.getId());
+            for (SimplifiedDebtResponse tx : plan.transactions()) {
+                if (!tx.fromUserId().equals(currentUserId)) {
+                    continue;
+                }
+                BigDecimal pendingRecorded = recentSettlements.stream()
+                        .filter(s -> s.getGroup().getId().equals(group.getId())
+                                && s.getStatus() == SettlementStatus.PENDING
+                                && s.getSender().getId().equals(currentUserId)
+                                && s.getReceiver().getId().equals(tx.toUserId()))
+                        .map(s -> MoneyUtils.normalize(s.getAmount()))
+                        .reduce(MoneyUtils.ZERO, BigDecimal::add);
+
+                BigDecimal remaining = MoneyUtils.normalize(tx.amount())
+                        .subtract(pendingRecorded)
+                        .max(MoneyUtils.ZERO);
+
+                pendingToPay.add(new PendingSettlementPlanResponse(
+                        group.getId(),
+                        group.getName(),
+                        tx.toUserId(),
+                        tx.toUserName(),
+                        MoneyUtils.normalize(tx.amount()),
+                        pendingRecorded,
+                        remaining
+                ));
+            }
+        }
+
+        return new SettlementOverviewResponse(pendingToPay, awaitingConfirmation, history, allInvolvingUser);
     }
 
     /**

@@ -517,6 +517,23 @@ class SettleBackendIntegrationTest {
                 .andExpect(jsonPath("$.data.categoryBreakdown.length()").value(2))
                 .andExpect(jsonPath("$.data.recentActivities.length()").isNumber());
 
+        // Verify cross-group /settlements overview, /expenses/{id}, and /history endpoints
+        mockMvc.perform(get("/api/v1/expenses/" + equalExpenseId)
+                        .header("Authorization", bearer(sagarToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.expenseId").value(equalExpenseId));
+
+        mockMvc.perform(get("/api/v1/settlements")
+                        .header("Authorization", bearer(sagarToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.pendingToPay[0].toUserId").value(rahulId))
+                .andExpect(jsonPath("$.data.pendingToPay[0].remainingAmount").value(100.00));
+
+        mockMvc.perform(get("/api/v1/history?type=EXPENSE")
+                        .header("Authorization", bearer(sagarToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.totalCount").value(2));
+
         // Settle remaining debts and verify group archival + role rules
         long setSagarFinal = createSettlement(sagarToken, groupId, rahulId, 100.00);
         confirmSettlement(rahulToken, setSagarFinal);
@@ -642,6 +659,28 @@ class SettleBackendIntegrationTest {
         mockMvc.perform(delete("/api/v1/groups/" + groupId + "/members/" + memberId)
                         .header("Authorization", bearer(adminToken)))
                 .andExpect(status().isOk());
+
+        MvcResult friendsGroupRes = mockMvc.perform(post("/api/v1/groups")
+                        .header("Authorization", bearer(memberToken))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json(Map.of("name", "Friends Hangout", "category", GroupCategory.FRIENDS))))
+                .andExpect(status().isCreated())
+                .andReturn();
+        long friendsGroupId = data(friendsGroupRes).get("groupId").asLong();
+        mockMvc.perform(post("/api/v1/groups/" + friendsGroupId + "/expenses")
+                        .header("Authorization", bearer(memberToken))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json(Map.of(
+                                "title", "Apartment Rent",
+                                "amount", 500.00,
+                                "category", ExpenseCategory.RENT,
+                                "paidByUserId", memberId,
+                                "splitType", SplitType.EQUAL,
+                                "expenseDate", LocalDate.now().toString(),
+                                "splits", List.of(Map.of("userId", memberId))
+                        ))))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.category").value("RENT"));
     }
 
     private long registerUser(String name, String email, String password) throws Exception {

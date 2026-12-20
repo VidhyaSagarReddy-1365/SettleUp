@@ -3,6 +3,7 @@ package com.settleup.settle.controller;
 import com.settleup.settle.dto.request.CreateSettlementRequest;
 import com.settleup.settle.dto.request.RespondSettlementRequest;
 import com.settleup.settle.dto.response.ApiResponse;
+import com.settleup.settle.dto.response.SettlementOverviewResponse;
 import com.settleup.settle.dto.response.SettlementResponse;
 import com.settleup.settle.service.SettlementService;
 import jakarta.validation.Valid;
@@ -46,6 +47,12 @@ public class SettlementController {
         SettlementResponse created = settlementService.createSettlement(groupId, request);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.ok("Settlement recorded successfully", created));
+    }
+
+    @GetMapping("/settlements")
+    public ResponseEntity<ApiResponse<SettlementOverviewResponse>> getMySettlementOverview() {
+        SettlementOverviewResponse overview = settlementService.getMySettlementOverview();
+        return ResponseEntity.ok(ApiResponse.ok("Settlements overview fetched successfully", overview));
     }
 
     /**

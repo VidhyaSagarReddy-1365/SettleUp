@@ -6,6 +6,7 @@ package com.settleup.settle.enums;
 public enum GroupCategory {
     TRIP,
     HOME,
+    FRIENDS,
     COUPLE,
     WORK,
     EVENT,

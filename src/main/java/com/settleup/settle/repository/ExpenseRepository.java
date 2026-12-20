@@ -45,6 +45,37 @@ public interface ExpenseRepository extends JpaRepository<Expense, Long> {
     Optional<Expense> findActiveByIdAndGroupIdWithSplits(@Param("expenseId") Long expenseId, @Param("groupId") Long groupId);
 
     /**
+     * Loads a single non-deleted expense by ID with group, payer, creator, and splits pre-fetched.
+     *
+     * @param expenseId expense identifier
+     * @return optional active expense
+     */
+    @Query("SELECT DISTINCT e FROM Expense e "
+            + "JOIN FETCH e.group "
+            + "JOIN FETCH e.paidBy "
+            + "JOIN FETCH e.createdBy "
+            + "LEFT JOIN FETCH e.splits s "
+            + "LEFT JOIN FETCH s.user "
+            + "WHERE e.id = :expenseId AND e.deleted = false")
+    Optional<Expense> findActiveByIdWithSplits(@Param("expenseId") Long expenseId);
+
+    /**
+     * Lists non-deleted expenses across multiple active groups with group, payer, and splits pre-fetched.
+     *
+     * @param groupIds list of active group IDs
+     * @return expenses ordered by expense date and creation time descending
+     */
+    @Query("SELECT DISTINCT e FROM Expense e "
+            + "JOIN FETCH e.group "
+            + "JOIN FETCH e.paidBy "
+            + "JOIN FETCH e.createdBy "
+            + "LEFT JOIN FETCH e.splits s "
+            + "LEFT JOIN FETCH s.user "
+            + "WHERE e.group.id IN :groupIds AND e.deleted = false "
+            + "ORDER BY e.expenseDate DESC, e.createdAt DESC")
+    List<Expense> findActiveExpensesByGroupIdsWithSplits(@Param("groupIds") List<Long> groupIds);
+
+    /**
      * Computes the total non-deleted expense spend for a group.
      *
      * @param groupId group identifier

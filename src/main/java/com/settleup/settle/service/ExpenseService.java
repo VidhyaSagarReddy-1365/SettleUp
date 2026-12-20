@@ -133,6 +133,22 @@ public class ExpenseService {
     }
 
     /**
+     * Retrieves a non-deleted expense by its ID after verifying the caller is an active
+     * member of the expense's parent group.
+     *
+     * @param expenseId target expense identifier
+     * @return detailed expense DTO
+     */
+    @Transactional(readOnly = true)
+    public ExpenseResponse getExpenseById(Long expenseId) {
+        Long currentUserId = userService.getCurrentUserId();
+        Expense expense = expenseRepository.findActiveByIdWithSplits(expenseId)
+                .orElseThrow(() -> new ResourceNotFoundException("Expense not found"));
+        groupService.requireActiveMember(expense.getGroup().getId(), currentUserId);
+        return toResponse(expense);
+    }
+
+    /**
      * Updates an existing expense and recalculates its splits in a single transaction.
      * Only the original expense creator is authorized to modify it.
      *

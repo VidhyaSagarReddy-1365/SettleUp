@@ -25,7 +25,7 @@ import java.util.List;
  * shared expenses within a group under {@code /api/v1/groups/{groupId}/expenses}.
  */
 @RestController
-@RequestMapping("/api/v1/groups/{groupId}/expenses")
+@RequestMapping("/api/v1")
 @RequiredArgsConstructor
 public class ExpenseController {
 
@@ -39,7 +39,7 @@ public class ExpenseController {
      * @param request validated expense payload
      * @return HTTP 201 Created with the persisted expense and split breakdown
      */
-    @PostMapping
+    @PostMapping("/groups/{groupId}/expenses")
     public ResponseEntity<ApiResponse<ExpenseResponse>> createExpense(
             @PathVariable Long groupId,
             @Valid @RequestBody CreateExpenseRequest request
@@ -55,7 +55,7 @@ public class ExpenseController {
      * @param groupId target group identifier
      * @return HTTP 200 OK with ordered list of expenses
      */
-    @GetMapping
+    @GetMapping("/groups/{groupId}/expenses")
     public ResponseEntity<ApiResponse<List<ExpenseResponse>>> getGroupExpenses(@PathVariable Long groupId) {
         List<ExpenseResponse> expenses = expenseService.getGroupExpenses(groupId);
         return ResponseEntity.ok(ApiResponse.ok("Expenses fetched successfully", expenses));
@@ -68,12 +68,24 @@ public class ExpenseController {
      * @param expenseId target expense identifier
      * @return HTTP 200 OK with expense details
      */
-    @GetMapping("/{expenseId}")
+    @GetMapping("/groups/{groupId}/expenses/{expenseId}")
     public ResponseEntity<ApiResponse<ExpenseResponse>> getExpenseDetails(
             @PathVariable Long groupId,
             @PathVariable Long expenseId
     ) {
         ExpenseResponse expense = expenseService.getExpenseDetails(groupId, expenseId);
+        return ResponseEntity.ok(ApiResponse.ok("Expense details fetched successfully", expense));
+    }
+
+    /**
+     * Retrieves detailed information for an expense by ID without requiring groupId in the URL.
+     *
+     * @param expenseId target expense identifier
+     * @return HTTP 200 OK with expense details
+     */
+    @GetMapping("/expenses/{expenseId}")
+    public ResponseEntity<ApiResponse<ExpenseResponse>> getExpenseById(@PathVariable Long expenseId) {
+        ExpenseResponse expense = expenseService.getExpenseById(expenseId);
         return ResponseEntity.ok(ApiResponse.ok("Expense details fetched successfully", expense));
     }
 
@@ -85,7 +97,7 @@ public class ExpenseController {
      * @param request   validated update payload
      * @return HTTP 200 OK with updated expense details
      */
-    @PutMapping("/{expenseId}")
+    @PutMapping("/groups/{groupId}/expenses/{expenseId}")
     public ResponseEntity<ApiResponse<ExpenseResponse>> updateExpense(
             @PathVariable Long groupId,
             @PathVariable Long expenseId,
@@ -102,7 +114,7 @@ public class ExpenseController {
      * @param expenseId target expense identifier
      * @return HTTP 200 OK confirmation
      */
-    @DeleteMapping("/{expenseId}")
+    @DeleteMapping("/groups/{groupId}/expenses/{expenseId}")
     public ResponseEntity<ApiResponse<Void>> deleteExpense(
             @PathVariable Long groupId,
             @PathVariable Long expenseId
