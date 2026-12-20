@@ -1,0 +1,157 @@
+[
+  {
+    "id": 101,
+    "groupId": 1,
+    "title": "Beach Villa Booking",
+    "description": "3-night stay near Baga Beach (advance + balance).",
+    "amount": 16000,
+    "category": "RENT",
+    "paidBy": 1,
+    "createdBy": 1,
+    "splitType": "EQUAL",
+    "expenseDate": "2026-12-06",
+    "createdAt": "2026-12-06T12:00:00Z",
+    "updatedAt": "2026-12-06T12:00:00Z",
+    "splits": [
+      { "userId": 1, "shareAmount": 4000, "percentage": null },
+      { "userId": 2, "shareAmount": 4000, "percentage": null },
+      { "userId": 3, "shareAmount": 4000, "percentage": null },
+      { "userId": 4, "shareAmount": 4000, "percentage": null }
+    ]
+  },
+  {
+    "id": 102,
+    "groupId": 1,
+    "title": "Airport Cabs & Scooter Rental",
+    "description": "Mopa airport taxi and 2 Activas for three days.",
+    "amount": 3600,
+    "category": "TRAVEL",
+    "paidBy": 2,
+    "createdBy": 2,
+    "splitType": "EQUAL",
+    "expenseDate": "2026-12-07",
+    "createdAt": "2026-12-07T16:40:00Z",
+    "updatedAt": "2026-12-07T16:40:00Z",
+    "splits": [
+      { "userId": 1, "shareAmount": 900, "percentage": null },
+      { "userId": 2, "shareAmount": 900, "percentage": null },
+      { "userId": 3, "shareAmount": 900, "percentage": null },
+      { "userId": 4, "shareAmount": 900, "percentage": null }
+    ]
+  },
+  {
+    "id": 103,
+    "groupId": 1,
+    "title": "Thalassa Sunset Dinner",
+    "description": "Group dinner split exactly by what each person ordered.",
+    "amount": 5200,
+    "category": "FOOD",
+    "paidBy": 3,
+    "createdBy": 3,
+    "splitType": "EXACT",
+    "expenseDate": "2026-12-08",
+    "createdAt": "2026-12-08T22:10:00Z",
+    "updatedAt": "2026-12-08T22:10:00Z",
+    "splits": [
+      { "userId": 1, "shareAmount": 1400, "percentage": null },
+      { "userId": 2, "shareAmount": 1100, "percentage": null },
+      { "userId": 3, "shareAmount": 1500, "percentage": null },
+      { "userId": 4, "shareAmount": 1200, "percentage": null }
+    ]
+  },
+  {
+    "id": 104,
+    "groupId": 2,
+    "title": "December Apartment Rent",
+    "description": "3BHK monthly rent split by bedroom size.",
+    "amount": 45000,
+    "category": "RENT",
+    "paidBy": 2,
+    "createdBy": 2,
+    "splitType": "PERCENTAGE",
+    "expenseDate": "2026-12-02",
+    "createdAt": "2026-12-02T09:00:00Z",
+    "updatedAt": "2026-12-02T09:00:00Z",
+    "splits": [
+      { "userId": 1, "shareAmount": 15750, "percentage": 35 },
+      { "userId": 2, "shareAmount": 18000, "percentage": 40 },
+      { "userId": 3, "shareAmount": 11250, "percentage": 25 }
+    ]
+  },
+  {
+    "id": 105,
+    "groupId": 2,
+    "title": "Monthly Groceries & Essentials",
+    "description": "BigBasket restock, cooking gas, and filter water.",
+    "amount": 4200,
+    "category": "FOOD",
+    "paidBy": 1,
+    "createdBy": 1,
+    "splitType": "EQUAL",
+    "expenseDate": "2026-12-12",
+    "createdAt": "2026-12-12T19:15:00Z",
+    "updatedAt": "2026-12-12T19:15:00Z",
+    "splits": [
+      { "userId": 1, "shareAmount": 1400, "percentage": null },
+      { "userId": 2, "shareAmount": 1400, "percentage": null },
+      { "userId": 3, "shareAmount": 1400, "percentage": null }
+    ]
+  },
+  {
+    "id": 106,
+    "groupId": 2,
+    "title": "Fiber Broadband & Power Bill",
+    "description": "ACT Fibernet + BESCOM electricity for November.",
+    "amount": 2700,
+    "category": "OTHER",
+    "paidBy": 3,
+    "createdBy": 3,
+    "splitType": "EQUAL",
+    "expenseDate": "2026-12-14",
+    "createdAt": "2026-12-14T11:30:00Z",
+    "updatedAt": "2026-12-14T11:30:00Z",
+    "splits": [
+      { "userId": 1, "shareAmount": 900, "percentage": null },
+      { "userId": 2, "shareAmount": 900, "percentage": null },
+      { "userId": 3, "shareAmount": 900, "percentage": null }
+    ]
+  },
+  {
+    "id": 107,
+    "groupId": 3,
+    "title": "Third Wave Coffee & Pastries",
+    "description": "Sunday brunch catch-up at Indiranagar 12th Main.",
+    "amount": 1800,
+    "category": "FOOD",
+    "paidBy": 1,
+    "createdBy": 1,
+    "splitType": "EQUAL",
+    "expenseDate": "2026-12-15",
+    "createdAt": "2026-12-15T12:45:00Z",
+    "updatedAt": "2026-12-15T12:45:00Z",
+    "splits": [
+      { "userId": 1, "shareAmount": 600, "percentage": null },
+      { "userId": 4, "shareAmount": 600, "percentage": null },
+      { "userId": 5, "shareAmount": 600, "percentage": null }
+    ]
+  },
+  {
+    "id": 108,
+    "groupId": 3,
+    "title": "IMAX Movie Tickets",
+    "description": "Friday night show plus popcorn combo.",
+    "amount": 1650,
+    "category": "OTHER",
+    "paidBy": 4,
+    "createdBy": 4,
+    "splitType": "EQUAL",
+    "expenseDate": "2026-12-16",
+    "createdAt": "2026-12-16T21:00:00Z",
+    "updatedAt": "2026-12-16T21:00:00Z",
+    "splits": [
+      { "userId": 1, "shareAmount": 550, "percentage": null },
+      { "userId": 4, "shareAmount": 550, "percentage": null },
+      { "userId": 5, "shareAmount": 550, "percentage": null }
+    ]
+  }
+]

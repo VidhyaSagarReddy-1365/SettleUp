@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en" class="protected-page">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Add Expense — SettleUp</title>
+  <script src="../js/auth-guard.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/variables.css" />
+  <link rel="stylesheet" href="../css/global.css" />
+  <link rel="stylesheet" href="../css/layout.css" />
+  <link rel="stylesheet" href="../css/pages.css" />
+</head>
+<body data-expense-mode="add">
+  <div class="app-shell">
+    <div id="sidebar-mount"></div>
+    <div class="app-main">
+      <div id="topbar-mount"></div>
+      <main class="page-content" id="expense-page-root">
+        <div class="loading-state"><div class="spinner"></div><p class="text-sm">Preparing expense form…</p></div>
+      </main>
+      <div id="footer-mount"></div>
+    </div>
+  </div>
+  <script type="module" src="../js/expenses.js"></script>
+</body>
+</html>
