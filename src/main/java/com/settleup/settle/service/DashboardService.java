@@ -146,6 +146,7 @@ public class DashboardService {
                     expense.getGroup().getName(),
                     expense.getTitle(),
                     "Paid by " + expense.getPaidBy().getName(),
+                    expense.getCategory(),
                     MoneyUtils.normalize(expense.getAmount()),
                     expense.getSplitType().name(),
                     expense.getCreatedAt()
@@ -163,6 +164,7 @@ public class DashboardService {
                     settlement.getGroup().getName(),
                     "Settlement payment",
                     settlement.getSender().getName() + " paid " + settlement.getReceiver().getName(),
+                    null,
                     MoneyUtils.normalize(settlement.getAmount()),
                     settlement.getStatus().name(),
                     settlement.getCreatedAt()

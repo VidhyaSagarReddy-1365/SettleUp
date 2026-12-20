@@ -85,6 +85,14 @@ public interface ExpenseRepository extends JpaRepository<Expense, Long> {
     BigDecimal sumActiveAmountByGroupId(@Param("groupId") Long groupId);
 
     /**
+     * Counts non-deleted expenses in a group.
+     *
+     * @param groupId group identifier
+     * @return count of active expenses
+     */
+    long countByGroupIdAndDeletedFalse(Long groupId);
+
+    /**
      * Fetches recent non-deleted expenses across a set of groups for dashboard activity feeds.
      *
      * @param groupIds list of active group IDs the user belongs to

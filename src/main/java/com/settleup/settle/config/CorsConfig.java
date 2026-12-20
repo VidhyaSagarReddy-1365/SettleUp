@@ -17,12 +17,14 @@ import java.util.List;
 @Configuration
 public class CorsConfig {
 
-    /** Comma-separated list of allowed frontend origins configured via properties. */
-    @Value("${app.cors.allowed-origins:http://localhost:5500,http://127.0.0.1:5500}")
+    /** Comma-separated list of allowed frontend origin patterns configured via properties. */
+    @Value("${app.cors.allowed-origins:http://localhost:*,http://127.0.0.1:*}")
     private String allowedOrigins;
 
     /**
      * Defines the application-wide CORS configuration source consumed by Spring Security.
+     * Uses origin patterns so local development tools (such as Live Server or VS Code Live Preview)
+     * work on any localhost port while production deployments can restrict {@code CORS_ALLOWED_ORIGINS}.
      *
      * @return configured {@link CorsConfigurationSource}
      */
@@ -35,7 +37,7 @@ public class CorsConfig {
                 .filter(origin -> !origin.isEmpty())
                 .toList();
 
-        configuration.setAllowedOrigins(origins);
+        configuration.setAllowedOriginPatterns(origins);
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept"));
         configuration.setAllowCredentials(true);

@@ -5,8 +5,14 @@
  * requests route to the Spring Boot backend at `API_BASE_URL`. Toggle to `true`
  * for standalone frontend testing against `frontend/mock/`.
  */
+const SAME_ORIGIN_API =
+  typeof window !== "undefined" &&
+  window.location &&
+  window.location.port === "8080" &&
+  (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
+
 export const CONFIG = {
-  API_BASE_URL: "http://localhost:8080/api/v1",
+  API_BASE_URL: SAME_ORIGIN_API ? "/api/v1" : "http://localhost:8080/api/v1",
   USE_MOCK_API: false,
   APP_NAME: "SettleUp",
   CURRENCY: "INR",

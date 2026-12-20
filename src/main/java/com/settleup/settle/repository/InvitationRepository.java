@@ -52,6 +52,15 @@ public interface InvitationRepository extends JpaRepository<GroupInvitation, Lon
     List<GroupInvitation> findAllReceivedByUserId(@Param("userId") Long userId);
 
     /**
+     * Counts invitations with a given status in a group.
+     *
+     * @param groupId group identifier
+     * @param status  status filter (e.g., PENDING)
+     * @return number of matching invitations
+     */
+    long countByGroupIdAndStatus(Long groupId, InvitationStatus status);
+
+    /**
      * Counts invitations with a given status received by a user.
      *
      * @param invitedUserId recipient user ID

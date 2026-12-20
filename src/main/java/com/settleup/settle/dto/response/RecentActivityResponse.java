@@ -1,5 +1,7 @@
 package com.settleup.settle.dto.response;
 
+import com.settleup.settle.enums.ExpenseCategory;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
@@ -12,6 +14,7 @@ import java.time.LocalDateTime;
  * @param groupName    display name of the group
  * @param title        short activity title
  * @param description  contextual summary (e.g., payer or settlement parties)
+ * @param category     expense category (null for settlements)
  * @param amount       monetary amount
  * @param status       split type (for expenses) or settlement status
  * @param timestamp    creation timestamp used for chronological sorting
@@ -23,6 +26,7 @@ public record RecentActivityResponse(
         String groupName,
         String title,
         String description,
+        ExpenseCategory category,
         BigDecimal amount,
         String status,
         LocalDateTime timestamp

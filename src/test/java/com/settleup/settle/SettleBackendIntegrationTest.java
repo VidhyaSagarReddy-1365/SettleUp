@@ -50,13 +50,23 @@ class SettleBackendIntegrationTest {
     @Test
     @DisplayName("Full end-to-end workflow covers auth, groups, invitations, expenses, balances, simplify, settlements, dashboard, notifications, and CORS")
     void fullBackendChecklistIntegrationFlow() throws Exception {
-        // 1. CORS configuration verification (preflight OPTIONS)
+        // 1. CORS configuration verification (preflight OPTIONS) & static frontend serving
+        mockMvc.perform(get("/index.html"))
+                .andExpect(status().isOk());
+
         mockMvc.perform(options("/api/v1/auth/login")
                         .header("Origin", "http://localhost:5500")
                         .header("Access-Control-Request-Method", "POST")
                         .header("Access-Control-Request-Headers", "Authorization, Content-Type"))
                 .andExpect(status().isOk())
                 .andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:5500"));
+
+        mockMvc.perform(options("/api/v1/auth/login")
+                        .header("Origin", "http://127.0.0.1:50623")
+                        .header("Access-Control-Request-Method", "POST")
+                        .header("Access-Control-Request-Headers", "Authorization, Content-Type"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Access-Control-Allow-Origin", "http://127.0.0.1:50623"));
 
         mockMvc.perform(options("/api/v1/auth/login")
                         .header("Origin", "https://unauthorized.example.com")

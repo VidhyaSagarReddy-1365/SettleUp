@@ -11,13 +11,16 @@ import com.settleup.settle.entity.ExpenseGroup;
 import com.settleup.settle.entity.GroupMember;
 import com.settleup.settle.entity.User;
 import com.settleup.settle.enums.GroupRole;
+import com.settleup.settle.enums.InvitationStatus;
 import com.settleup.settle.enums.NotificationType;
 import com.settleup.settle.enums.SettlementStatus;
 import com.settleup.settle.exception.BadRequestException;
 import com.settleup.settle.exception.ForbiddenException;
 import com.settleup.settle.exception.ResourceNotFoundException;
+import com.settleup.settle.repository.ExpenseRepository;
 import com.settleup.settle.repository.GroupMemberRepository;
 import com.settleup.settle.repository.GroupRepository;
+import com.settleup.settle.repository.InvitationRepository;
 import com.settleup.settle.repository.SettlementRepository;
 import com.settleup.settle.util.MoneyUtils;
 import lombok.RequiredArgsConstructor;
@@ -38,6 +41,8 @@ public class GroupService {
 
     private final GroupRepository groupRepository;
     private final GroupMemberRepository groupMemberRepository;
+    private final ExpenseRepository expenseRepository;
+    private final InvitationRepository invitationRepository;
     private final SettlementRepository settlementRepository;
     private final BalanceService balanceService;
     private final NotificationService notificationService;
@@ -90,6 +95,14 @@ public class GroupService {
                 .map(membership -> {
                     ExpenseGroup group = membership.getGroup();
                     long memberCount = groupMemberRepository.countByGroupIdAndActiveTrue(group.getId());
+                    long expenseCount = expenseRepository.countByGroupIdAndDeletedFalse(group.getId());
+                    BigDecimal totalExpense = MoneyUtils.normalize(
+                            expenseRepository.sumActiveAmountByGroupId(group.getId())
+                    );
+                    long pendingInvitationCount = invitationRepository.countByGroupIdAndStatus(
+                            group.getId(),
+                            InvitationStatus.PENDING
+                    );
                     BigDecimal netBalance = balanceService.getMemberNetBalance(group.getId(), currentUserId);
                     return new GroupSummaryResponse(
                             group.getId(),
@@ -98,6 +111,9 @@ public class GroupService {
                             group.getCategory(),
                             membership.getRole(),
                             memberCount,
+                            expenseCount,
+                            totalExpense,
+                            pendingInvitationCount,
                             netBalance,
                             group.getCreatedAt()
                     );

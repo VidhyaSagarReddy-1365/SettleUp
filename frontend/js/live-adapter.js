@@ -282,8 +282,8 @@ export async function executeLiveRequest(endpoint, method, body, rawFetch) {
       };
     });
 
-    const totalExpenses = (d.categoryBreakdown || []).reduce(
-      (sum, c) => sum + Number(c.expenseCount || 0),
+    const totalExpenses = (d.groupSummaries || []).reduce(
+      (sum, g) => sum + Number(g.expenseCount || 0),
       0
     );
 
@@ -298,7 +298,7 @@ export async function executeLiveRequest(endpoint, method, body, rawFetch) {
       date: a.timestamp,
       amount: Number(a.amount || 0),
       status: a.status,
-      category: "OTHER",
+      category: a.category || "OTHER",
     }));
 
     const pendingInvitations = (invRes.data || [])
