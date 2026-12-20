@@ -1,0 +1,68 @@
+[
+  {
+    "id": 301,
+    "userId": 1,
+    "type": "GROUP_INVITATION",
+    "title": "Invitation to Coorg Roadtrip",
+    "message": "Meera Kapoor invited you to join Coorg Roadtrip.",
+    "referenceId": 2,
+    "groupId": 4,
+    "read": false,
+    "createdAt": "2026-12-19T15:20:00Z"
+  },
+  {
+    "id": 302,
+    "userId": 1,
+    "type": "SETTLEMENT_REQUESTED",
+    "title": "Payment awaiting confirmation",
+    "message": "Ananya Iyer recorded a ₹2,000 UPI payment for Goa Weekend Trip.",
+    "referenceId": 201,
+    "groupId": 1,
+    "read": false,
+    "createdAt": "2026-12-19T11:10:00Z"
+  },
+  {
+    "id": 303,
+    "userId": 1,
+    "type": "EXPENSE_ADDED",
+    "title": "New expense in Weekend Cafes & Movies",
+    "message": "Ananya Iyer added IMAX Movie Tickets (₹1,650). Your share is ₹550.",
+    "referenceId": 108,
+    "groupId": 3,
+    "read": false,
+    "createdAt": "2026-12-16T21:00:00Z"
+  },
+  {
+    "id": 304,
+    "userId": 1,
+    "type": "EXPENSE_ADDED",
+    "title": "New expense in Indiranagar Flat 4B",
+    "message": "Rohan Verma added Fiber Broadband & Power Bill (₹2,700).",
+    "referenceId": 106,
+    "groupId": 2,
+    "read": true,
+    "createdAt": "2026-12-14T11:30:00Z"
+  },
+  {
+    "id": 305,
+    "userId": 1,
+    "type": "SETTLEMENT_CONFIRMED",
+    "title": "Settlement confirmed",
+    "message": "You confirmed ₹1,500 received from Priya Nair in Goa Weekend Trip.",
+    "referenceId": 202,
+    "groupId": 1,
+    "read": true,
+    "createdAt": "2026-12-11T18:05:00Z"
+  },
+  {
+    "id": 306,
+    "userId": 1,
+    "type": "INVITATION_ACCEPTED",
+    "title": "Invitation accepted",
+    "message": "Ananya Iyer joined Goa Weekend Trip.",
+    "referenceId": 3,
+    "groupId": 1,
+    "read": true,
+    "createdAt": "2026-12-02T08:45:00Z"
+  }
+]
