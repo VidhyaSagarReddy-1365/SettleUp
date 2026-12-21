@@ -533,7 +533,7 @@ textarea.form-control {
   height: 56px;
   border-radius: var(--radius-full);
   background: var(--color-surface-subtle);
-  font-size: 1.5rem;
+  color: var(--color-text-muted);
 }
 
 .empty-state__title {

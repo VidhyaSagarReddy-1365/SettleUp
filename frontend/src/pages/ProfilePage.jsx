@@ -132,9 +132,6 @@ export function ProfilePage() {
             <div>
               <h3 style={{ fontSize: "var(--text-xl)" }}>{profile.name}</h3>
               <p className="text-secondary">{profile.email}</p>
-              <p className="text-xs text-muted" style={{ marginTop: "4px" }}>
-                User ID: #{profile.userId}
-              </p>
             </div>
           </div>
 

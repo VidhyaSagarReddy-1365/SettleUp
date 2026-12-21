@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { Clock, Receipt, Users } from "lucide-react";
 import { apiRequest } from "../api/client.js";
 import { AppShell } from "../components/AppShell.jsx";
 import { CreateGroupModal } from "../components/CreateGroupModal.jsx";
 import { EmptyState, ErrorBanner, LoadingState } from "../components/Feedback.jsx";
+import { CategoryIcon } from "../components/Icons.jsx";
 import { APP_CONFIG, CATEGORY_META } from "../utils/constants.js";
 import { formatCurrency, getCategoryMeta } from "../utils/formatters.js";
 
@@ -98,7 +100,7 @@ export function GroupsPage() {
       ) : filtered.length === 0 ? (
         <div className="card">
           <EmptyState
-            icon="👥"
+            icon={<Users size={24} strokeWidth={1.8} />}
             title={groups.length === 0 ? "No groups yet" : "No matching groups"}
             description={
               groups.length === 0
@@ -120,13 +122,13 @@ export function GroupsPage() {
             const meta = getCategoryMeta(g.category);
             const bal = Number(g.netBalance || 0);
             const balCls = bal > 0 ? "text-positive" : bal < 0 ? "text-danger" : "text-muted";
-            const balText = bal > 0 ? "Owed to you" : bal < 0 ? "You owe" : "Settled up";
+            const balText = bal > 0 ? "To Receive" : bal < 0 ? "To Pay" : "Settled";
 
             return (
               <Link key={g.groupId} to={`/groups/${g.groupId}`} className="card group-card">
                 <div className="group-card__top">
                   <div className="group-card__icon" style={{ background: meta.bg, color: meta.color }}>
-                    {meta.icon}
+                    <CategoryIcon category={g.category} size={20} />
                   </div>
                   <div style={{ display: "flex", gap: "6px", flexWrap: "wrap", justifyContent: "flex-end" }}>
                     <span className="badge badge--neutral">{meta.label}</span>
@@ -144,14 +146,19 @@ export function GroupsPage() {
                     color: "var(--color-text-muted)",
                   }}
                 >
-                  <span>
-                    👥 {g.memberCount} member{g.memberCount === 1 ? "" : "s"}
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
+                    <Users size={13} strokeWidth={2} aria-hidden="true" />
+                    {g.memberCount} member{g.memberCount === 1 ? "" : "s"}
                   </span>
-                  <span>
-                    🧾 {g.expenseCount} expense{g.expenseCount === 1 ? "" : "s"}
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
+                    <Receipt size={13} strokeWidth={2} aria-hidden="true" />
+                    {g.expenseCount} expense{g.expenseCount === 1 ? "" : "s"}
                   </span>
                   {g.pendingInvitationCount > 0 ? (
-                    <span className="text-warning">⏳ {g.pendingInvitationCount} pending</span>
+                    <span className="text-warning" style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
+                      <Clock size={13} strokeWidth={2} aria-hidden="true" />
+                      {g.pendingInvitationCount} pending
+                    </span>
                   ) : null}
                 </div>
                 <div className="group-card__footer">

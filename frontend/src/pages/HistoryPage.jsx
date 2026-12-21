@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { ArrowLeftRight, Clock } from "lucide-react";
 import { apiRequest } from "../api/client.js";
 import { AppShell } from "../components/AppShell.jsx";
 import { EmptyState, ErrorBanner, LoadingState } from "../components/Feedback.jsx";
+import { CategoryIcon } from "../components/Icons.jsx";
 import { StatusBadge } from "../components/StatusBadge.jsx";
 import { APP_CONFIG, CATEGORY_META } from "../utils/constants.js";
 import {
@@ -145,7 +147,7 @@ export function HistoryPage() {
       ) : items.length === 0 ? (
         <div className="card">
           <EmptyState
-            icon="🕒"
+            icon={<Clock size={24} strokeWidth={1.8} />}
             title="No matching records"
             description="Adjust your group, type, category, or date filters to view more activity."
           />
@@ -171,14 +173,18 @@ export function HistoryPage() {
                     const isExpense = it.type === "EXPENSE";
                     const meta = isExpense
                       ? getCategoryMeta(it.category)
-                      : { icon: "⇄", bg: "#DCFCE7", color: "#15803D", label: "Settlement" };
+                      : { bg: "#DCFCE7", color: "#15803D", label: "Payment" };
                     const to = isExpense
                       ? `/groups/${it.groupId}?tab=expenses`
                       : `/groups/${it.groupId}?tab=payments`;
                     return (
                       <Link key={`${it.type}-${it.id}`} to={to} className="item-row" style={{ color: "inherit" }}>
                         <div className="item-row__icon" style={{ background: meta.bg, color: meta.color }}>
-                          {meta.icon}
+                          {isExpense ? (
+                            <CategoryIcon category={it.category} size={18} />
+                          ) : (
+                            <ArrowLeftRight size={18} strokeWidth={2} aria-hidden="true" />
+                          )}
                         </div>
                         <div className="item-row__main">
                           <div className="item-row__title">{it.title}</div>

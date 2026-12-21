@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { apiRequest } from "../api/client.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useToast } from "../context/ToastContext.jsx";
@@ -6,13 +6,17 @@ import { APP_CONFIG, PAYMENT_METHOD_LABELS } from "../utils/constants.js";
 import { formatCurrency } from "../utils/formatters.js";
 import { Modal } from "./Modal.jsx";
 
+const EMPTY_ARRAY = [];
+const EMPTY_OBJECT = {};
+
 export function SettlePaymentModal({
   open,
   onClose,
-  groups = [],
+  groups = EMPTY_ARRAY,
   fixedGroupId = null,
   fixedMembers = null,
-  prefill = {},
+  prefill = EMPTY_OBJECT,
+  payableSummary = null,
   onRecorded,
 }) {
   const { user, refreshUnreadCount } = useAuth();
@@ -30,8 +34,17 @@ export function SettlePaymentModal({
   const [errorMsg, setErrorMsg] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
+  const wasOpenRef = useRef(false);
+
+  // Reset form fields only when the modal transitions from closed -> open.
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      wasOpenRef.current = false;
+      return;
+    }
+    if (wasOpenRef.current) return;
+    wasOpenRef.current = true;
+
     setFieldErrors({});
     setErrorMsg("");
     const initialGroup = fixedGroupId
@@ -128,13 +141,18 @@ export function SettlePaymentModal({
     <Modal
       open={open}
       onClose={onClose}
-      title="Record Settlement Payment"
+      title="Record a Payment"
       footer={
         <>
           <button type="button" className="btn btn--secondary" onClick={onClose} disabled={submitting}>
             Cancel
           </button>
-          <button type="submit" form="settle-payment-form" className="btn btn--primary" disabled={submitting}>
+          <button
+            type="submit"
+            form="settle-payment-form"
+            className="btn btn--primary"
+            disabled={submitting || (payableSummary && payableSummary.canPay === false)}
+          >
             {submitting ? <span className="btn-spinner" aria-hidden="true" /> : null}
             {submitting ? "Recording…" : "Record Payment"}
           </button>
@@ -142,11 +160,21 @@ export function SettlePaymentModal({
       }
     >
       <form id="settle-payment-form" onSubmit={handleSubmit} noValidate>
+        {payableSummary ? (
+          <div
+            className={`banner ${payableSummary.canPay ? "banner--info" : "banner--success"}`}
+            style={{ marginBottom: "var(--space-4)" }}
+          >
+            <div className="banner__content">{payableSummary.message}</div>
+          </div>
+        ) : null}
+
         {errorMsg ? (
           <div className="banner banner--error" role="alert" style={{ marginBottom: "var(--space-4)" }}>
             <div className="banner__content">{errorMsg}</div>
           </div>
         ) : null}
+
         <div className="form-grid">
           {!fixedGroupId ? (
             <div className="form-group">
@@ -171,7 +199,7 @@ export function SettlePaymentModal({
 
           <div className="form-group">
             <label className="form-label" htmlFor="sp-receiver">
-              Pay to <span className="required">*</span>
+              Send payment to <span className="required">*</span>
             </label>
             <select
               id="sp-receiver"

@@ -1,10 +1,22 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import {
+  ArrowDownLeft,
+  ArrowLeftRight,
+  ArrowUpRight,
+  History,
+  IndianRupee,
+  Mail,
+  PieChart,
+  Receipt,
+  Users,
+} from "lucide-react";
 import { apiRequest } from "../api/client.js";
 import { AppShell } from "../components/AppShell.jsx";
 import { CategoryChart } from "../components/CategoryChart.jsx";
 import { CreateGroupModal } from "../components/CreateGroupModal.jsx";
 import { EmptyState, ErrorBanner, LoadingState } from "../components/Feedback.jsx";
+import { CategoryIcon } from "../components/Icons.jsx";
 import { StatusBadge } from "../components/StatusBadge.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useToast } from "../context/ToastContext.jsx";
@@ -106,53 +118,53 @@ export function DashboardPage() {
           <div className="kpi-grid">
             <article className="card kpi-card">
               <div className="kpi-card__top">
-                <span className="kpi-card__label">Net Balance</span>
+                <span className="kpi-card__label">Overall Balance</span>
                 <span
                   className="kpi-card__icon"
                   style={{ background: "var(--color-primary-soft)", color: "var(--color-primary)" }}
                   aria-hidden="true"
                 >
-                  ₹
+                  <IndianRupee size={17} strokeWidth={2.2} />
                 </span>
               </div>
               <div className={`kpi-card__value ${netTone}`}>{formatCurrency(netBalance, { showSign: true })}</div>
               <div className="kpi-card__hint">
                 {netBalance > 0
-                  ? "Overall you are owed money"
+                  ? "Balance to receive"
                   : netBalance < 0
-                  ? "Overall you owe others"
-                  : "You are all settled up"}
+                  ? "Balance to pay"
+                  : "All settled"}
               </div>
             </article>
 
             <article className="card kpi-card">
               <div className="kpi-card__top">
-                <span className="kpi-card__label">Owed to You</span>
+                <span className="kpi-card__label">To Receive</span>
                 <span
                   className="kpi-card__icon"
                   style={{ background: "var(--color-success-soft)", color: "var(--color-primary-dark)" }}
                   aria-hidden="true"
                 >
-                  ↙
+                  <ArrowDownLeft size={18} strokeWidth={2.2} />
                 </span>
               </div>
               <div className="kpi-card__value text-positive">{formatCurrency(totalOwedToYou)}</div>
-              <div className="kpi-card__hint">Across all active groups</div>
+              <div className="kpi-card__hint">Money others need to pay you</div>
             </article>
 
             <article className="card kpi-card">
               <div className="kpi-card__top">
-                <span className="kpi-card__label">You Owe</span>
+                <span className="kpi-card__label">To Pay</span>
                 <span
                   className="kpi-card__icon"
                   style={{ background: "var(--color-danger-soft)", color: "var(--color-danger)" }}
                   aria-hidden="true"
                 >
-                  ↗
+                  <ArrowUpRight size={18} strokeWidth={2.2} />
                 </span>
               </div>
               <div className="kpi-card__value text-danger">{formatCurrency(totalYouOwe)}</div>
-              <div className="kpi-card__hint">Pending balances to settle</div>
+              <div className="kpi-card__hint">Money you need to pay others</div>
             </article>
 
             <article className="card kpi-card">
@@ -163,7 +175,7 @@ export function DashboardPage() {
                   style={{ background: "var(--color-info-soft)", color: "var(--color-info)" }}
                   aria-hidden="true"
                 >
-                  👥
+                  <Users size={17} strokeWidth={2.1} />
                 </span>
               </div>
               <div className="kpi-card__value">{activeGroupCount}</div>
@@ -175,16 +187,20 @@ export function DashboardPage() {
 
           <div className="quick-actions" role="group" aria-label="Quick actions">
             <Link to={firstGroupId ? `/expenses/add?groupId=${firstGroupId}` : "/groups"} className="btn btn--soft btn--sm">
-              🧾 Add Expense
+              <Receipt size={15} strokeWidth={2} aria-hidden="true" />
+              Add Expense
             </Link>
             <Link to="/settlements" className="btn btn--secondary btn--sm">
-              💸 Settle Up
+              <ArrowLeftRight size={15} strokeWidth={2} aria-hidden="true" />
+              Settle Up
             </Link>
             <Link to="/groups" className="btn btn--secondary btn--sm">
-              👥 View All Groups
+              <Users size={15} strokeWidth={2} aria-hidden="true" />
+              View All Groups
             </Link>
             <Link to="/history" className="btn btn--secondary btn--sm">
-              🕒 Full History
+              <History size={15} strokeWidth={2} aria-hidden="true" />
+              Full History
             </Link>
           </div>
 
@@ -204,7 +220,7 @@ export function DashboardPage() {
                 {pendingInvitations.map((inv) => (
                   <div key={inv.invitationId} className="item-row">
                     <div className="item-row__icon" style={{ background: "#FEF3C7", color: "#B45309" }}>
-                      ✉️
+                      <Mail size={18} strokeWidth={2} aria-hidden="true" />
                     </div>
                     <div className="item-row__main">
                       <div className="item-row__title">{inv.groupName}</div>
@@ -249,7 +265,7 @@ export function DashboardPage() {
               </div>
               {recentActivities.length === 0 ? (
                 <EmptyState
-                  icon="🧾"
+                  icon={<Receipt size={24} strokeWidth={1.8} />}
                   title="No activity yet"
                   description="Add your first shared expense to see it here."
                 />
@@ -259,14 +275,18 @@ export function DashboardPage() {
                     const isExpense = act.activityType === "EXPENSE";
                     const meta = isExpense
                       ? getCategoryMeta(act.category)
-                      : { icon: "⇄", bg: "#DCFCE7", color: "#15803D", label: "Settlement" };
+                      : { bg: "#DCFCE7", color: "#15803D", label: "Settlement" };
                     const to = isExpense
                       ? `/groups/${act.groupId}?tab=expenses`
                       : `/groups/${act.groupId}?tab=payments`;
                     return (
                       <Link key={`${act.activityType}-${act.referenceId}`} to={to} className="item-row" style={{ color: "inherit" }}>
                         <div className="item-row__icon" style={{ background: meta.bg, color: meta.color }}>
-                          {meta.icon}
+                          {isExpense ? (
+                            <CategoryIcon category={act.category} size={18} />
+                          ) : (
+                            <ArrowLeftRight size={18} strokeWidth={2} aria-hidden="true" />
+                          )}
                         </div>
                         <div className="item-row__main">
                           <div className="item-row__title">{act.title}</div>
@@ -306,7 +326,7 @@ export function DashboardPage() {
               <div className="card__body">
                 {categoryBreakdown.length === 0 ? (
                   <EmptyState
-                    icon="📊"
+                    icon={<PieChart size={24} strokeWidth={1.8} />}
                     title="No expense data yet"
                     description="Category breakdown appears once expenses are added."
                   />
@@ -328,7 +348,7 @@ export function DashboardPage() {
             {groups.length === 0 ? (
               <div className="card">
                 <EmptyState
-                  icon="👥"
+                  icon={<Users size={24} strokeWidth={1.8} />}
                   title="Create your first group"
                   description="Organize a trip, apartment, or hangout to start splitting expenses."
                   action={
@@ -344,12 +364,12 @@ export function DashboardPage() {
                   const meta = getCategoryMeta(g.category);
                   const bal = Number(g.netBalance || 0);
                   const balCls = bal > 0 ? "text-positive" : bal < 0 ? "text-danger" : "text-muted";
-                  const balLabel = bal > 0 ? "Owed to you" : bal < 0 ? "You owe" : "Settled up";
+                  const balLabel = bal > 0 ? "To Receive" : bal < 0 ? "To Pay" : "Settled";
                   return (
                     <Link key={g.groupId} to={`/groups/${g.groupId}`} className="card group-card">
                       <div className="group-card__top">
                         <div className="group-card__icon" style={{ background: meta.bg, color: meta.color }}>
-                          {meta.icon}
+                          <CategoryIcon category={g.category} size={20} />
                         </div>
                         <span className="badge badge--neutral">{meta.label}</span>
                       </div>

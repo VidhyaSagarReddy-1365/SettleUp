@@ -1,84 +1,18 @@
 import { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
+import { ArrowLeftRight, Bell, History, LayoutGrid, Menu, User, Users } from "lucide-react";
 import { useAuth } from "../context/AuthContext.jsx";
 import { getAvatarTone, getInitials } from "../utils/formatters.js";
+import { BrandLogo } from "./BrandLogo.jsx";
 import { ConfirmDialog } from "./ConfirmDialog.jsx";
 
 const NAV_ITEMS = [
-  {
-    key: "dashboard",
-    label: "Dashboard",
-    to: "/dashboard",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="3" y="3" width="7" height="7" rx="1" />
-        <rect x="14" y="3" width="7" height="7" rx="1" />
-        <rect x="14" y="14" width="7" height="7" rx="1" />
-        <rect x="3" y="14" width="7" height="7" rx="1" />
-      </svg>
-    ),
-  },
-  {
-    key: "groups",
-    label: "Groups",
-    to: "/groups",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-        <circle cx="9" cy="7" r="4" />
-        <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-      </svg>
-    ),
-  },
-  {
-    key: "settlements",
-    label: "Settlements",
-    to: "/settlements",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M17 3v20" />
-        <path d="m21 7-4-4-4 4" />
-        <path d="M7 21V1" />
-        <path d="m3 17 4 4 4-4" />
-      </svg>
-    ),
-  },
-  {
-    key: "history",
-    label: "History",
-    to: "/history",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-        <path d="M3 3v5h5" />
-        <path d="M12 7v5l4 2" />
-      </svg>
-    ),
-  },
-  {
-    key: "notifications",
-    label: "Notifications",
-    to: "/notifications",
-    hasBadge: true,
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
-        <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
-      </svg>
-    ),
-  },
-  {
-    key: "profile",
-    label: "Profile",
-    to: "/profile",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <circle cx="12" cy="8" r="4" />
-        <path d="M20 21a8 8 0 0 0-16 0" />
-      </svg>
-    ),
-  },
+  { key: "dashboard", label: "Dashboard", to: "/dashboard", Icon: LayoutGrid },
+  { key: "groups", label: "Groups", to: "/groups", Icon: Users },
+  { key: "settlements", label: "Settlements", to: "/settlements", Icon: ArrowLeftRight },
+  { key: "history", label: "History", to: "/history", Icon: History },
+  { key: "notifications", label: "Notifications", to: "/notifications", hasBadge: true, Icon: Bell },
+  { key: "profile", label: "Profile", to: "/profile", Icon: User },
 ];
 
 export function AppShell({ title = "SettleUp", activeKey, children }) {
@@ -99,28 +33,23 @@ export function AppShell({ title = "SettleUp", activeKey, children }) {
 
       <aside className={`sidebar ${drawerOpen ? "is-open" : ""}`} aria-label="Primary navigation">
         <Link to="/dashboard" className="sidebar__brand" onClick={() => setDrawerOpen(false)}>
-          <span className="brand-mark" aria-hidden="true">
-            ₹
-          </span>
-          <span className="brand-name">
-            Settle<span>Up</span>
-          </span>
+          <BrandLogo size={36} />
         </Link>
 
         <nav className="sidebar__nav">
           <span className="sidebar__section-label">Menu</span>
-          {NAV_ITEMS.map((item) => (
+          {NAV_ITEMS.map(({ key, label, to, hasBadge, Icon }) => (
             <NavLink
-              key={item.key}
-              to={item.to}
+              key={key}
+              to={to}
               onClick={() => setDrawerOpen(false)}
               className={({ isActive }) =>
-                `nav-link ${isActive || activeKey === item.key ? "is-active" : ""}`
+                `nav-link ${isActive || activeKey === key ? "is-active" : ""}`
               }
             >
-              {item.icon}
-              <span>{item.label}</span>
-              {item.hasBadge && unreadCount > 0 ? (
+              <Icon size={19} strokeWidth={2} aria-hidden="true" />
+              <span>{label}</span>
+              {hasBadge && unreadCount > 0 ? (
                 <span className="nav-link__badge">{badgeText}</span>
               ) : null}
             </NavLink>
@@ -155,11 +84,7 @@ export function AppShell({ title = "SettleUp", activeKey, children }) {
               aria-expanded={drawerOpen}
               onClick={() => setDrawerOpen((prev) => !prev)}
             >
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                <line x1="3" y1="6" x2="21" y2="6" />
-                <line x1="3" y1="12" x2="21" y2="12" />
-                <line x1="3" y1="18" x2="21" y2="18" />
-              </svg>
+              <Menu size={21} strokeWidth={2} aria-hidden="true" />
             </button>
             <h1 className="topbar__title">{title}</h1>
           </div>
@@ -170,10 +95,7 @@ export function AppShell({ title = "SettleUp", activeKey, children }) {
               className="btn-icon notif-bell"
               aria-label={unreadCount > 0 ? `Notifications (${unreadCount} unread)` : "Notifications"}
             >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
-                <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
-              </svg>
+              <Bell size={20} strokeWidth={2} aria-hidden="true" />
               {unreadCount > 0 ? <span className="notif-bell__badge">{badgeText}</span> : null}
             </Link>
 

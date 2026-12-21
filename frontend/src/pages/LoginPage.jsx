@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { apiRequest } from "../api/client.js";
+import { BrandLogo } from "../components/BrandLogo.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useToast } from "../context/ToastContext.jsx";
 
@@ -78,8 +79,7 @@ export function LoginPage() {
     <div className="auth-page">
       <aside className="auth-showcase" aria-hidden="true">
         <Link to="/" className="auth-showcase__brand">
-          <span className="brand-mark">₹</span>
-          <span>SettleUp</span>
+          <BrandLogo variant="inverse" size={38} />
         </Link>
         <div>
           <h2 className="auth-showcase__headline">Every rupee accounted for. Zero group drama.</h2>
@@ -110,12 +110,7 @@ export function LoginPage() {
             className="sidebar__brand"
             style={{ border: "none", padding: 0, height: "auto", marginBottom: "var(--space-5)" }}
           >
-            <span className="brand-mark" aria-hidden="true">
-              ₹
-            </span>
-            <span className="brand-name">
-              Settle<span>Up</span>
-            </span>
+            <BrandLogo size={36} />
           </Link>
 
           <h1 className="auth-card__title">Welcome back</h1>

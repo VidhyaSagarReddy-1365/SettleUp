@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { CheckCircle2, Clock, Receipt } from "lucide-react";
 import { apiRequest } from "../api/client.js";
 import { AppShell } from "../components/AppShell.jsx";
 import { EmptyState, ErrorBanner, LoadingState } from "../components/Feedback.jsx";
@@ -15,6 +16,9 @@ import {
   getPaymentMethodLabel,
 } from "../utils/formatters.js";
 
+const EMPTY_ARRAY = [];
+const EMPTY_OBJECT = {};
+
 export function SettlementsPage() {
   const { user, refreshUnreadCount } = useAuth();
   const { showToast } = useToast();
@@ -22,10 +26,10 @@ export function SettlementsPage() {
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [overview, setOverview] = useState({ pendingToPay: [], awaitingConfirmation: [], history: [] });
-  const [groups, setGroups] = useState([]);
+  const [overview, setOverview] = useState({ pendingToPay: EMPTY_ARRAY, awaitingConfirmation: EMPTY_ARRAY, history: EMPTY_ARRAY });
+  const [groups, setGroups] = useState(EMPTY_ARRAY);
   const [modalOpen, setModalOpen] = useState(false);
-  const [prefill, setPrefill] = useState({});
+  const [prefill, setPrefill] = useState(EMPTY_OBJECT);
   const [actingId, setActingId] = useState(null);
 
   const loadSettlements = useCallback(async () => {
@@ -66,9 +70,9 @@ export function SettlementsPage() {
     }
   };
 
-  const openModalWith = (nextPrefill = {}) => {
+  const openModalWith = (nextPrefill = EMPTY_OBJECT) => {
     if (groups.length === 0) {
-      showToast("Join or create a group first to record settlements.", "warning");
+      showToast("Join or create a group first to record payments.", "warning");
       return;
     }
     setPrefill(nextPrefill);
@@ -104,22 +108,22 @@ export function SettlementsPage() {
 
           <div className="kpi-grid" style={{ gridTemplateColumns: "repeat(3, minmax(0, 1fr))" }}>
             <div className="card kpi-card">
-              <span className="kpi-card__label">Suggested Payments You Owe</span>
+              <span className="kpi-card__label">Total to Pay</span>
               <div className="kpi-card__value text-danger">{formatCurrency(totalPendingToPay)}</div>
               <span className="kpi-card__hint">
-                {pendingToPay.length} open transfer{pendingToPay.length === 1 ? "" : "s"}
+                {pendingToPay.length} open payment{pendingToPay.length === 1 ? "" : "s"}
               </span>
             </div>
             <div className="card kpi-card">
-              <span className="kpi-card__label">To Confirm (You Received)</span>
+              <span className="kpi-card__label">Payments to Confirm</span>
               <div className="kpi-card__value text-warning">{incomingConfirm.length}</div>
-              <span className="kpi-card__hint">Waiting for your confirmation</span>
+              <span className="kpi-card__hint">Waiting for your approval</span>
             </div>
             <div className="card kpi-card">
-              <span className="kpi-card__label">Sent &amp; Awaiting Receiver</span>
+              <span className="kpi-card__label">Waiting for Approval</span>
               <div className="kpi-card__value">{outgoingPending.length}</div>
               <span className="kpi-card__hint">
-                {history.length} completed record{history.length === 1 ? "" : "s"}
+                {history.length} past payment{history.length === 1 ? "" : "s"}
               </span>
             </div>
           </div>
@@ -127,15 +131,15 @@ export function SettlementsPage() {
           <section className="card" style={{ marginBottom: "var(--space-6)" }}>
             <div className="card__header">
               <div>
-                <h3 className="card__title">Pending Payments (You Owe)</h3>
-                <p className="card__subtitle">Calculated by the backend simplify endpoint. Partial payments are supported.</p>
+                <h3 className="card__title">Payments You Need to Make</h3>
+                <p className="card__subtitle">Suggested payments to clear your group balances. Partial payments are supported.</p>
               </div>
             </div>
             {pendingToPay.length === 0 ? (
               <EmptyState
-                icon="🎉"
-                title="No pending payments!"
-                description="You don't owe any simplified transfers right now."
+                icon={<CheckCircle2 size={24} strokeWidth={1.8} />}
+                title="All settled!"
+                description="You have no pending payments right now."
               />
             ) : (
               <div className="item-list">
@@ -162,19 +166,23 @@ export function SettlementsPage() {
                             <div className="text-xs text-muted">of {formatCurrency(p.amountDue)} total</div>
                           ) : null}
                         </div>
-                        <button
-                          type="button"
-                          className="btn btn--primary btn--sm"
-                          onClick={() =>
-                            openModalWith({
-                              groupId: p.groupId,
-                              receiverId: p.toUserId,
-                              amount: rem > 0 ? rem : p.amountDue,
-                            })
-                          }
-                        >
-                          Settle Up
-                        </button>
+                        {rem > 0.01 ? (
+                          <button
+                            type="button"
+                            className="btn btn--primary btn--sm"
+                            onClick={() =>
+                              openModalWith({
+                                groupId: p.groupId,
+                                receiverId: p.toUserId,
+                                amount: rem,
+                              })
+                            }
+                          >
+                            Settle Up
+                          </button>
+                        ) : (
+                          <span className="badge badge--warning">Full amount pending</span>
+                        )}
                       </div>
                     </div>
                   );
@@ -186,14 +194,14 @@ export function SettlementsPage() {
           <section className="card" style={{ marginBottom: "var(--space-6)" }}>
             <div className="card__header">
               <div>
-                <h3 className="card__title">Awaiting Confirmation ({awaitingConfirmation.length})</h3>
+                <h3 className="card__title">Waiting for Approval ({awaitingConfirmation.length})</h3>
                 <p className="card__subtitle">Receivers confirm or reject payments before balances update.</p>
               </div>
             </div>
             {awaitingConfirmation.length === 0 ? (
               <EmptyState
-                icon="⏳"
-                title="Nothing awaiting confirmation"
+                icon={<Clock size={24} strokeWidth={1.8} />}
+                title="Nothing waiting for approval"
                 description="Recorded payments waiting for approval will appear here."
               />
             ) : (
@@ -206,7 +214,7 @@ export function SettlementsPage() {
                         className="item-row__icon"
                         style={{ background: "var(--color-warning-soft)", color: "var(--color-warning-dark)" }}
                       >
-                        ⏳
+                        <Clock size={18} strokeWidth={2} aria-hidden="true" />
                       </div>
                       <div className="item-row__main">
                         <div className="item-row__title">
@@ -256,15 +264,15 @@ export function SettlementsPage() {
           <section className="card">
             <div className="card__header">
               <div>
-                <h3 className="card__title">Settlement History</h3>
-                <p className="card__subtitle">Confirmed and rejected past payments</p>
+                <h3 className="card__title">Past Payments</h3>
+                <p className="card__subtitle">Confirmed and rejected payments</p>
               </div>
             </div>
             {history.length === 0 ? (
               <EmptyState
-                icon="📜"
-                title="No past settlements yet"
-                description="Confirmed and rejected transfers will be logged here."
+                icon={<Receipt size={24} strokeWidth={1.8} />}
+                title="No past payments yet"
+                description="Confirmed and rejected payments will be listed here."
               />
             ) : (
               <div className="table-wrap">

@@ -1,9 +1,19 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import {
+  ArrowLeftRight,
+  ArrowRight,
+  CheckCircle2,
+  Mail,
+  Receipt,
+  Scale,
+  Wallet,
+} from "lucide-react";
 import { apiRequest } from "../api/client.js";
 import { AppShell } from "../components/AppShell.jsx";
 import { ConfirmDialog } from "../components/ConfirmDialog.jsx";
 import { EmptyState, ErrorBanner, LoadingState } from "../components/Feedback.jsx";
+import { CategoryIcon } from "../components/Icons.jsx";
 import { Modal } from "../components/Modal.jsx";
 import { SettlePaymentModal } from "../components/SettlePaymentModal.jsx";
 import { StatusBadge } from "../components/StatusBadge.jsx";
@@ -17,7 +27,10 @@ import {
   getCategoryMeta,
   getInitials,
   getPaymentMethodLabel,
+  round2,
 } from "../utils/formatters.js";
+
+const EMPTY_MEMBERS = [];
 
 const TABS = ["overview", "expenses", "members", "balances", "payments"];
 
@@ -212,7 +225,7 @@ export function GroupDetailsPage() {
   const myBalEntry = balances.find((b) => Number(b.userId) === currentUserId);
   const myBalance = Number(myBalEntry?.netBalance || 0);
   const balCls = myBalance > 0.01 ? "text-positive" : myBalance < -0.01 ? "text-danger" : "text-muted";
-  const balLabel = myBalance > 0.01 ? "Owed to you" : myBalance < -0.01 ? "You owe" : "Settled up";
+  const balLabel = myBalance > 0.01 ? "To Receive" : myBalance < -0.01 ? "To Pay" : "Settled";
   const totalExpense = expenses.reduce((sum, e) => sum + Number(e.amount || 0), 0);
   const pendingInvites = invitations.filter((inv) => inv.status === "PENDING");
   const resolvedInvites = invitations.filter((inv) => inv.status !== "PENDING");
@@ -220,6 +233,62 @@ export function GroupDetailsPage() {
   const isArchived = Boolean(group?.archived);
   const meta = getCategoryMeta(group?.category);
   const simplifiedTransactions = simplifyPlan?.transactions || [];
+  const pendingOutgoingTotal = round2(
+    settlements
+      .filter((s) => s.status === "PENDING" && Number(s.senderId) === currentUserId)
+      .reduce((sum, s) => sum + Number(s.amount || 0), 0)
+  );
+  const pendingByPair = settlements
+    .filter((s) => s.status === "PENDING")
+    .reduce((acc, s) => {
+      const key = `${Number(s.senderId)}-${Number(s.receiverId)}`;
+      acc[key] = round2((acc[key] || 0) + Number(s.amount || 0));
+      return acc;
+    }, {});
+  const myOutgoingPlans = simplifiedTransactions.filter(
+    (tx) => Number(tx.fromUserId) === currentUserId
+  );
+  const firstPayableTx =
+    myOutgoingPlans.find((tx) => {
+      const alreadyPending = pendingByPair[`${Number(tx.fromUserId)}-${Number(tx.toUserId)}`] || 0;
+      return round2(Number(tx.amount || 0) - alreadyPending) > 0.01;
+    }) || myOutgoingPlans[0];
+  const openSettleModal = () => {
+    if (firstPayableTx) {
+      const alreadyPending =
+        pendingByPair[`${Number(firstPayableTx.fromUserId)}-${Number(firstPayableTx.toUserId)}`] || 0;
+      const rem = round2(Number(firstPayableTx.amount || 0) - alreadyPending);
+      setSettlePrefill({
+        receiverId: firstPayableTx.toUserId,
+        amount: rem > 0 ? rem : "",
+      });
+    } else {
+      setSettlePrefill({});
+    }
+    setSettleOpen(true);
+  };
+  const myRemainingToPay = myBalance < -0.01 ? round2(Math.abs(myBalance) - pendingOutgoingTotal) : 0;
+  const settlePayableSummary =
+    myBalance >= -0.01
+      ? {
+          canPay: false,
+          message:
+            myBalance > 0.01
+              ? `You are set to receive ${formatCurrency(myBalance)} in this group, so you don't need to send a payment right now.`
+              : "Your balance is already settled in this group.",
+        }
+      : myRemainingToPay <= 0.01
+        ? {
+            canPay: false,
+            message: `All of your pending payment (${formatCurrency(Math.abs(myBalance))}) is already waiting for approval.`,
+          }
+        : {
+            canPay: true,
+            message:
+              pendingOutgoingTotal > 0.01
+                ? `You need to pay ${formatCurrency(Math.abs(myBalance))} total (${formatCurrency(pendingOutgoingTotal)} pending approval, ${formatCurrency(myRemainingToPay)} remaining).`
+                : `You need to pay ${formatCurrency(myRemainingToPay)} in this group.`,
+          };
 
   return (
     <AppShell title={group?.name || "Group Details"} activeKey="groups">
@@ -247,9 +316,9 @@ export function GroupDetailsPage() {
             <div style={{ display: "flex", alignItems: "flex-start", gap: "var(--space-4)" }}>
               <div
                 className="group-card__icon"
-                style={{ width: "52px", height: "52px", fontSize: "1.5rem", background: meta.bg, color: meta.color }}
+                style={{ width: "52px", height: "52px", background: meta.bg, color: meta.color }}
               >
-                {meta.icon}
+                <CategoryIcon category={group?.category} size={24} />
               </div>
               <div>
                 <div style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", flexWrap: "wrap" }}>
@@ -285,10 +354,7 @@ export function GroupDetailsPage() {
                 <button
                   type="button"
                   className="btn btn--secondary"
-                  onClick={() => {
-                    setSettlePrefill({});
-                    setSettleOpen(true);
-                  }}
+                  onClick={openSettleModal}
                 >
                   Settle Up
                 </button>
@@ -308,11 +374,11 @@ export function GroupDetailsPage() {
               </span>
             </div>
             <div className="card kpi-card">
-              <span className="kpi-card__label">Your Position ({balLabel})</span>
+              <span className="kpi-card__label">Your Balance ({balLabel})</span>
               <div className={`kpi-card__value ${balCls}`}>
                 {formatCurrency(myBalance, { showSign: Math.abs(myBalance) > 0.01 })}
               </div>
-              <span className="kpi-card__hint">Updated on confirmed settlements</span>
+              <span className="kpi-card__hint">Updated when payments are confirmed</span>
             </div>
             <div className="card kpi-card">
               <span className="kpi-card__label">Members</span>
@@ -385,7 +451,7 @@ export function GroupDetailsPage() {
                 </div>
                 {expenses.length === 0 ? (
                   <EmptyState
-                    icon="🧾"
+                    icon={<Receipt size={24} strokeWidth={1.8} />}
                     title="No expenses yet"
                     description="Add the first bill to start tracking splits."
                     action={
@@ -403,7 +469,7 @@ export function GroupDetailsPage() {
                       return (
                         <div key={e.expenseId} className="item-row">
                           <div className="item-row__icon" style={{ background: eMeta.bg, color: eMeta.color }}>
-                            {eMeta.icon}
+                            <CategoryIcon category={e.category} size={18} />
                           </div>
                           <div className="item-row__main">
                             <div className="item-row__title">{e.title}</div>
@@ -464,8 +530,8 @@ export function GroupDetailsPage() {
                         <h4 className="font-semibold text-sm">{isAdmin ? "Archive Group" : "Leave Group"}</h4>
                         <p className="text-xs text-muted">
                           {isAdmin
-                            ? "Hide this group once all balances and pending settlements are cleared."
-                            : "Available once your net balance is ₹0 and no settlements are pending."}
+                            ? "Hide this group once all balances and pending payments are cleared."
+                            : "Available once your balance is ₹0 and no payments are pending."}
                         </p>
                       </div>
                       {isAdmin ? (
@@ -538,7 +604,7 @@ export function GroupDetailsPage() {
               <div className="card">
                 {expenses.length === 0 ? (
                   <EmptyState
-                    icon="🧾"
+                    icon={<Receipt size={24} strokeWidth={1.8} />}
                     title="No expenses recorded"
                     description="Track food, travel, rent, or other shared bills for this group."
                     action={
@@ -581,7 +647,7 @@ export function GroupDetailsPage() {
                               </td>
                               <td>
                                 <span className="badge badge--neutral">
-                                  {eMeta.icon} {eMeta.label}
+                                  <CategoryIcon category={e.category} size={13} /> {eMeta.label}
                                 </span>
                               </td>
                               <td>{e.paidByName}</td>
@@ -737,7 +803,7 @@ export function GroupDetailsPage() {
                     </div>
                     {pendingInvites.length === 0 ? (
                       <EmptyState
-                        icon="✉️"
+                        icon={<Mail size={24} strokeWidth={1.8} />}
                         title="No pending invitations"
                         description="Invite registered friends by email to start splitting expenses together."
                       />
@@ -811,16 +877,16 @@ export function GroupDetailsPage() {
               <section className="card">
                 <div className="card__header">
                   <div>
-                    <h3 className="card__title">Member Balances</h3>
-                    <p className="card__subtitle">Calculated dynamically from expenses and confirmed settlements</p>
+                    <h3 className="card__title">Member Summary</h3>
+                    <p className="card__subtitle">Calculated automatically from expenses and confirmed payments</p>
                   </div>
                   <span className="money font-bold text-sm">Total: {formatCurrency(totalExpense)}</span>
                 </div>
                 {balances.length === 0 ? (
                   <EmptyState
-                    icon="⚖️"
+                    icon={<Scale size={24} strokeWidth={1.8} />}
                     title="No balances yet"
-                    description="Add expenses to see each member's position."
+                    description="Add expenses to see each member's summary."
                   />
                 ) : (
                   <div className="table-wrap">
@@ -831,7 +897,7 @@ export function GroupDetailsPage() {
                           <th className="col-right">Paid</th>
                           <th className="col-right">Share</th>
                           <th className="col-right">Settled</th>
-                          <th className="col-right">Net Balance</th>
+                          <th className="col-right">Balance</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -875,28 +941,31 @@ export function GroupDetailsPage() {
               <section className="card">
                 <div className="card__header">
                   <div>
-                    <h3 className="card__title">Simplified Settlement Plan</h3>
+                    <h3 className="card__title">Recommended Payments</h3>
                     <p className="card__subtitle">
                       {simplifyPlan?.guaranteedOptimal
-                        ? "Guaranteed minimum number of transfers"
-                        : "Optimized transfer plan (greedy heuristic)"}
+                        ? "Fewest possible payments to settle everyone up"
+                        : "Fast payment plan to settle everyone up"}
                     </p>
                   </div>
                   <span className="badge badge--primary">
-                    {simplifiedTransactions.length} transfer{simplifiedTransactions.length === 1 ? "" : "s"}
+                    {simplifiedTransactions.length} payment{simplifiedTransactions.length === 1 ? "" : "s"}
                   </span>
                 </div>
                 {simplifiedTransactions.length === 0 ? (
                   <EmptyState
-                    icon="✅"
-                    title="Everyone is settled up!"
-                    description="No pending transfers are needed in this group."
+                    icon={<CheckCircle2 size={24} strokeWidth={1.8} />}
+                    title="Everyone is settled!"
+                    description="No pending payments are needed in this group."
                   />
                 ) : (
                   <div>
                     {simplifiedTransactions.map((tx) => {
                       const iAmSender = Number(tx.fromUserId) === currentUserId;
                       const iAmReceiver = Number(tx.toUserId) === currentUserId;
+                      const alreadyPending =
+                        pendingByPair[`${Number(tx.fromUserId)}-${Number(tx.toUserId)}`] || 0;
+                      const remainingAmount = round2(Number(tx.amount || 0) - alreadyPending);
                       return (
                         <div key={`${tx.fromUserId}-${tx.toUserId}`} className="simplify-tx">
                           <div className="simplify-tx__flow">
@@ -905,7 +974,7 @@ export function GroupDetailsPage() {
                             </span>
                             <strong>{iAmSender ? "You" : tx.fromUserName}</strong>
                             <span className="simplify-tx__arrow" aria-label="pays">
-                              → pays →
+                              <ArrowRight size={14} strokeWidth={2} aria-hidden="true" /> pays <ArrowRight size={14} strokeWidth={2} aria-hidden="true" />
                             </span>
                             <span className={`avatar avatar--sm ${getAvatarTone(tx.toUserId)}`}>
                               {getInitials(tx.toUserName)}
@@ -921,19 +990,23 @@ export function GroupDetailsPage() {
                               {formatCurrency(tx.amount)}
                             </span>
                             {iAmSender && !isArchived ? (
-                              <button
-                                type="button"
-                                className="btn btn--primary btn--sm"
-                                onClick={() => {
-                                  setSettlePrefill({
-                                    receiverId: tx.toUserId,
-                                    amount: tx.amount,
-                                  });
-                                  setSettleOpen(true);
-                                }}
-                              >
-                                Settle Up
-                              </button>
+                              remainingAmount > 0.01 ? (
+                                <button
+                                  type="button"
+                                  className="btn btn--primary btn--sm"
+                                  onClick={() => {
+                                    setSettlePrefill({
+                                      receiverId: tx.toUserId,
+                                      amount: remainingAmount,
+                                    });
+                                    setSettleOpen(true);
+                                  }}
+                                >
+                                  Settle Up
+                                </button>
+                              ) : (
+                                <span className="badge badge--warning">Payment Pending</span>
+                              )
                             ) : null}
                           </div>
                         </div>
@@ -965,10 +1038,7 @@ export function GroupDetailsPage() {
                   <button
                     type="button"
                     className="btn btn--primary btn--sm"
-                    onClick={() => {
-                      setSettlePrefill({});
-                      setSettleOpen(true);
-                    }}
+                    onClick={openSettleModal}
                   >
                     Record Payment
                   </button>
@@ -978,7 +1048,7 @@ export function GroupDetailsPage() {
               <div className="card">
                 {settlements.length === 0 ? (
                   <EmptyState
-                    icon="💸"
+                    icon={<Wallet size={24} strokeWidth={1.8} />}
                     title="No payments recorded yet"
                     description="Use Settle Up to record a UPI, Cash, Card, or Bank Transfer payment."
                   />
@@ -992,7 +1062,7 @@ export function GroupDetailsPage() {
                             className="item-row__icon"
                             style={{ background: "var(--color-primary-tint)", color: "var(--color-primary)" }}
                           >
-                            ⇄
+                            <ArrowLeftRight size={18} strokeWidth={2} aria-hidden="true" />
                           </div>
                           <div className="item-row__main">
                             <div className="item-row__title">
@@ -1162,8 +1232,9 @@ export function GroupDetailsPage() {
         open={settleOpen}
         onClose={() => setSettleOpen(false)}
         fixedGroupId={groupId}
-        fixedMembers={group?.members || []}
+        fixedMembers={group?.members || EMPTY_MEMBERS}
         prefill={settlePrefill}
+        payableSummary={settlePayableSummary}
         onRecorded={async () => {
           await loadAll();
           setTab("payments");

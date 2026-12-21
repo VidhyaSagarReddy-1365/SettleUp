@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Receipt, Users } from "lucide-react";
 import { apiRequest } from "../api/client.js";
 import { AppShell } from "../components/AppShell.jsx";
 import { ConfirmDialog } from "../components/ConfirmDialog.jsx";
@@ -148,6 +149,19 @@ export function ExpenseFormPage({ mode = "add" }) {
   const selectedIds = members.map((m) => Number(m.userId)).filter((uid) => splitState[uid]?.selected);
   const totalAmount = round2(amount);
 
+  // Deterministic equal-split preview matching backend MoneyUtils.calculateEqualSplits (paise remainder in ascending userId order)
+  const equalShareMap = new Map();
+  if (splitType === "EQUAL" && selectedIds.length > 0 && totalAmount > 0) {
+    const sorted = [...selectedIds].sort((a, b) => a - b);
+    const totalPaise = Math.round(totalAmount * 100);
+    const basePaise = Math.floor(totalPaise / sorted.length);
+    const remainderPaise = totalPaise % sorted.length;
+    sorted.forEach((uid, idx) => {
+      const sharePaise = idx < remainderPaise ? basePaise + 1 : basePaise;
+      equalShareMap.set(uid, sharePaise / 100);
+    });
+  }
+
   const getSplitValidation = () => {
     if (selectedIds.length === 0) {
       return { valid: false, message: "Select at least 1 participant to split this expense." };
@@ -187,21 +201,22 @@ export function ExpenseFormPage({ mode = "add" }) {
   const handleAutoFill = () => {
     if (selectedIds.length === 0) return;
     const next = { ...splitState };
+    const sorted = [...selectedIds].sort((a, b) => a - b);
     if (splitType === "EXACT") {
-      const base = Math.floor((totalAmount / selectedIds.length) * 100) / 100;
-      let rem = round2(totalAmount - base * selectedIds.length);
-      selectedIds.forEach((uid) => {
-        const extra = rem > 0 ? 0.01 : 0;
-        if (rem > 0) rem = round2(rem - 0.01);
-        next[uid] = { ...next[uid], shareAmount: String(round2(base + extra)) };
+      const totalPaise = Math.round(totalAmount * 100);
+      const basePaise = Math.floor(totalPaise / sorted.length);
+      const remPaise = totalPaise % sorted.length;
+      sorted.forEach((uid, idx) => {
+        const sharePaise = idx < remPaise ? basePaise + 1 : basePaise;
+        next[uid] = { ...next[uid], shareAmount: (sharePaise / 100).toFixed(2) };
       });
     } else if (splitType === "PERCENTAGE") {
-      const base = Math.floor((100 / selectedIds.length) * 100) / 100;
-      let rem = round2(100 - base * selectedIds.length);
-      selectedIds.forEach((uid) => {
-        const extra = rem > 0 ? 0.01 : 0;
-        if (rem > 0) rem = round2(rem - 0.01);
-        next[uid] = { ...next[uid], percentage: String(round2(base + extra)) };
+      const totalBp = 10000;
+      const baseBp = Math.floor(totalBp / sorted.length);
+      const remBp = totalBp % sorted.length;
+      sorted.forEach((uid, idx) => {
+        const pctBp = idx < remBp ? baseBp + 1 : baseBp;
+        next[uid] = { ...next[uid], percentage: (pctBp / 100).toFixed(2) };
       });
     }
     setSplitState(next);
@@ -293,7 +308,7 @@ export function ExpenseFormPage({ mode = "add" }) {
       ) : isEdit && !queryExpenseId ? (
         <div className="card">
           <EmptyState
-            icon="🧾"
+            icon={<Receipt size={24} strokeWidth={1.8} />}
             title="No expense selected"
             description="Choose an expense to edit from inside its group."
             action={
@@ -306,7 +321,7 @@ export function ExpenseFormPage({ mode = "add" }) {
       ) : !activeGroupId ? (
         <div className="card">
           <EmptyState
-            icon="👥"
+            icon={<Users size={24} strokeWidth={1.8} />}
             title="Create a group first"
             description="Expenses belong to a group so SettleUp can split shares and calculate balances."
             action={
@@ -524,8 +539,7 @@ export function ExpenseFormPage({ mode = "add" }) {
                     {members.map((m) => {
                       const uid = Number(m.userId);
                       const st = splitState[uid] || { selected: false, shareAmount: "", percentage: "" };
-                      const equalShare =
-                        st.selected && selectedIds.length > 0 ? round2(totalAmount / selectedIds.length) : 0;
+                      const equalShare = st.selected ? (equalShareMap.get(uid) ?? 0) : 0;
                       return (
                         <div key={uid} className={`participant-row ${st.selected ? "is-selected" : ""}`}>
                           <input

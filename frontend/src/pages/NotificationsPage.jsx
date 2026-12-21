@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { Bell } from "lucide-react";
 import { apiRequest } from "../api/client.js";
 import { AppShell } from "../components/AppShell.jsx";
 import { EmptyState, ErrorBanner, LoadingState } from "../components/Feedback.jsx";
+import { NotificationIcon } from "../components/Icons.jsx";
 import { StatusBadge } from "../components/StatusBadge.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useToast } from "../context/ToastContext.jsx";
@@ -185,7 +187,7 @@ export function NotificationsPage() {
           <div className="card">
             {shown.length === 0 ? (
               <EmptyState
-                icon="🔔"
+                icon={<Bell size={24} strokeWidth={1.8} />}
                 title={filter === "unread" ? "You're all caught up!" : "No notifications yet"}
                 description={
                   filter === "unread"
@@ -197,7 +199,6 @@ export function NotificationsPage() {
               <div className="item-list">
                 {shown.map((n) => {
                   const meta = NOTIFICATION_TYPE_META[n.type] || {
-                    icon: "🔔",
                     bg: "#F1F5F9",
                     color: "#475569",
                     label: n.type,
@@ -211,7 +212,7 @@ export function NotificationsPage() {
                   return (
                     <article key={n.notificationId} className={`notif-row ${n.read ? "" : "is-unread"}`}>
                       <div className="item-row__icon" style={{ background: meta.bg, color: meta.color }}>
-                        {meta.icon}
+                        <NotificationIcon type={n.type} size={18} />
                       </div>
                       <div className="item-row__main">
                         <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>

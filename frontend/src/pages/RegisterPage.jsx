@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { apiRequest } from "../api/client.js";
+import { BrandLogo } from "../components/BrandLogo.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 
 export function RegisterPage() {
@@ -64,8 +65,7 @@ export function RegisterPage() {
     <div className="auth-page">
       <aside className="auth-showcase" aria-hidden="true">
         <Link to="/" className="auth-showcase__brand">
-          <span className="brand-mark">₹</span>
-          <span>SettleUp</span>
+          <BrandLogo variant="inverse" size={38} />
         </Link>
         <div>
           <h2 className="auth-showcase__headline">Start splitting smarter in under a minute.</h2>
@@ -96,12 +96,7 @@ export function RegisterPage() {
             className="sidebar__brand"
             style={{ border: "none", padding: 0, height: "auto", marginBottom: "var(--space-5)" }}
           >
-            <span className="brand-mark" aria-hidden="true">
-              ₹
-            </span>
-            <span className="brand-name">
-              Settle<span>Up</span>
-            </span>
+            <BrandLogo size={36} />
           </Link>
 
           <h1 className="auth-card__title">Create your account</h1>
