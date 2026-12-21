@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SettleUp — Split Expenses. Settle Smarter.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/global.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/pages.css" />
+</head>
+<body>
+  <header class="landing-nav">
+    <div class="landing-nav__inner">
+      <a href="index.html" class="sidebar__brand" style="border:none;padding:0;height:auto;">
+        <span class="brand-mark" aria-hidden="true">₹</span>
+        <span class="brand-name">Settle<span>Up</span></span>
+      </a>
+      <nav class="landing-nav__links" aria-label="Landing navigation">
+        <a href="#features">Features</a>
+        <a href="#how-it-works">How it works</a>
+        <a href="#preview">Preview</a>
+      </nav>
+      <div class="landing-nav__actions">
+        <a href="pages/login.html" class="btn btn--ghost">Log In</a>
+        <a href="pages/register.html" class="btn btn--primary">Get Started</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero__inner">
+        <div>
+          <span class="hero__eyebrow">✨ Built for trips, flatmates &amp; friends</span>
+          <h1 class="hero__title">Split shared bills without the <span>awkward math</span>.</h1>
+          <p class="hero__subtitle">
+            Track group expenses in INR, split equally or by exact amounts and percentages,
+            and settle up in the fewest possible payments — with receiver confirmation.
+          </p>
+          <div class="hero__cta">
+            <a href="pages/register.html" class="btn btn--primary btn--lg">Create Free Account</a>
+            <a href="pages/login.html" class="btn btn--secondary btn--lg">Try Demo Account</a>
+          </div>
+          <div class="hero__trust">
+            <span>✓ Equal, Exact &amp; Percentage Splits</span>
+            <span>✓ Simplified Debt Transfers</span>
+            <span>✓ UPI, Cash &amp; Bank Tracking</span>
+          </div>
+        </div>
+
+        <div class="hero-preview" id="preview" aria-label="Sample SettleUp group balance preview">
+          <div class="hero-preview__top">
+            <div>
+              <p class="text-xs font-semibold text-muted" style="text-transform:uppercase;letter-spacing:.05em;">Active Group</p>
+              <h2 style="font-size:1.15rem;margin-top:2px;">✈️ Goa Weekend Trip</h2>
+            </div>
+            <span class="badge badge--success">4 members</span>
+          </div>
+
+          <div class="hero-preview__stats">
+            <div class="hero-preview__stat">
+              <p class="text-xs text-muted font-semibold">YOU ARE OWED</p>
+              <p class="money font-bold text-positive" style="font-size:1.4rem;margin-top:4px;">₹11,200</p>
+            </div>
+            <div class="hero-preview__stat">
+              <p class="text-xs text-muted font-semibold">TOTAL TRIP SPEND</p>
+              <p class="money font-bold" style="font-size:1.4rem;margin-top:4px;">₹24,800</p>
+            </div>
+          </div>
+
+          <div class="hero-preview__rows">
+            <div class="hero-preview__row">
+              <div style="display:flex;align-items:center;gap:.65rem;">
+                <span class="avatar avatar--sm avatar--tone-1">PN</span>
+                <div>
+                  <p class="font-semibold text-sm">Priya Nair</p>
+                  <p class="text-xs text-muted">owes you for villa &amp; dinner</p>
+                </div>
+              </div>
+              <span class="money font-bold text-positive">+₹2,900</span>
+            </div>
+            <div class="hero-preview__row">
+              <div style="display:flex;align-items:center;gap:.65rem;">
+                <span class="avatar avatar--sm avatar--tone-2">RV</span>
+                <div>
+                  <p class="font-semibold text-sm">Rohan Verma</p>
+                  <p class="text-xs text-muted">owes you after cab split</p>
+                </div>
+              </div>
+              <span class="money font-bold text-positive">+₹1,200</span>
+            </div>
+            <div class="hero-preview__row" style="background:var(--color-primary-tint);border-color:#BBF7D0;">
+              <div style="display:flex;align-items:center;gap:.65rem;">
+                <span class="avatar avatar--sm avatar--tone-3">AI</span>
+                <div>
+                  <p class="font-semibold text-sm">Ananya Iyer → You</p>
+                  <p class="text-xs text-muted">₹2,000 via UPI · Awaiting confirmation</p>
+                </div>
+              </div>
+              <span class="badge badge--warning">Pending</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="landing-section" id="features">
+      <div class="section-heading">
+        <h2>Everything you need to keep group money fair</h2>
+        <p>From Goa trips to monthly Bengaluru flat rent, SettleUp keeps every rupee transparent.</p>
+      </div>
+      <div class="feature-grid">
+        <article class="card feature-card">
+          <div class="feature-card__icon" aria-hidden="true">🧮</div>
+          <h3>Flexible Expense Splits</h3>
+          <p>Split bills equally, assign exact rupee amounts, or divide by percentages with live validation before saving.</p>
+        </article>
+        <article class="card feature-card">
+          <div class="feature-card__icon" aria-hidden="true">⚡</div>
+          <h3>Simplified Settlements</h3>
+          <p>View server-calculated minimum transfers so everyone settles debts with fewer payments and zero guesswork.</p>
+        </article>
+        <article class="card feature-card">
+          <div class="feature-card__icon" aria-hidden="true">🤝</div>
+          <h3>Two-Step Confirmations</h3>
+          <p>Senders record UPI, Cash, or Bank payments; balances update only once the receiver taps Confirm.</p>
+        </article>
+        <article class="card feature-card">
+          <div class="feature-card__icon" aria-hidden="true">✉️</div>
+          <h3>Email Group Invitations</h3>
+          <p>Invite friends into any group, clearly track pending vs. accepted members, and accept or decline in one click.</p>
+        </article>
+        <article class="card feature-card">
+          <div class="feature-card__icon" aria-hidden="true">📊</div>
+          <h3>Category Insights</h3>
+          <p>Spot where your money goes across Food, Travel, Rent, and Other with a clean dashboard breakdown chart.</p>
+        </article>
+        <article class="card feature-card">
+          <div class="feature-card__icon" aria-hidden="true">🔔</div>
+          <h3>Live Activity &amp; Alerts</h3>
+          <p>Stay informed with automatic notification refreshes and a filterable history of all expenses and settlements.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="steps-band" id="how-it-works">
+      <div class="landing-section">
+        <div class="section-heading">
+          <h2>How SettleUp works in 3 simple steps</h2>
+          <p>No spreadsheets. No endless WhatsApp reminders.</p>
+        </div>
+        <div class="steps-grid">
+          <div>
+            <div class="step-card__num">1</div>
+            <h3>Create a group &amp; invite friends</h3>
+            <p class="text-secondary" style="margin-top:.4rem;">Pick Trip, Home, Friends, or Other and send invitations directly by email.</p>
+          </div>
+          <div>
+            <div class="step-card__num">2</div>
+            <h3>Log expenses as they happen</h3>
+            <p class="text-secondary" style="margin-top:.4rem;">Choose who paid, select participants, and pick Equal, Exact, or Percentage splits.</p>
+          </div>
+          <div>
+            <div class="step-card__num">3</div>
+            <h3>Record &amp; confirm settlements</h3>
+            <p class="text-secondary" style="margin-top:.4rem;">Follow simplified payment suggestions and confirm partial or full transfers anytime.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="landing-section" style="padding-top:var(--space-12);padding-bottom:var(--space-12);">
+      <div class="landing-cta-box">
+        <h2>Ready to settle your next trip effortlessly?</h2>
+        <p>Sign up in seconds or explore the interactive demo powered by realistic INR sample data.</p>
+        <div style="display:flex;justify-content:center;flex-wrap:wrap;gap:var(--space-3);">
+          <a href="pages/register.html" class="btn btn--secondary btn--lg">Get Started Free</a>
+          <a href="pages/login.html" class="btn btn--lg" style="background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.35);">Sign In</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer" style="max-width:none;">
+    <span>© 2026 SettleUp · Built for seamless shared expenses</span>
+    <span>Currency: INR (₹) · Secure JWT Authentication</span>
+  </footer>
+
+  <script type="module">
+    import { getAuthToken, getStoredUser } from "./js/utils.js";
+    // Redirect already signed-in users straight to dashboard when clicking CTA or optionally update nav
+    if (getAuthToken() && getStoredUser()) {
+      const actions = document.querySelector(".landing-nav__actions");
+      if (actions) {
+        actions.innerHTML = `<a href="pages/dashboard.html" class="btn btn--primary">Go to Dashboard</a>`;
+      }
+    }
+  </script>
+</body>
+</html>

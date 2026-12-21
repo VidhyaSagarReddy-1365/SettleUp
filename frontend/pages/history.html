@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" class="protected-page">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>History — SettleUp</title>
+  <script src="../js/auth-guard.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/variables.css" />
+  <link rel="stylesheet" href="../css/global.css" />
+  <link rel="stylesheet" href="../css/layout.css" />
+  <link rel="stylesheet" href="../css/pages.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebar-mount"></div>
+    <div class="app-main">
+      <div id="topbar-mount"></div>
+      <main class="page-content">
+        <div class="page-header">
+          <div>
+            <h2 class="page-header__title">Activity History</h2>
+            <p class="page-header__subtitle">Combined chronological timeline of expenses and settlements across your groups.</p>
+          </div>
+          <div class="page-header__actions">
+            <button type="button" class="btn btn--secondary btn--sm" id="history-reset-btn">Clear Filters</button>
+          </div>
+        </div>
+
+        <form class="filters-bar" id="history-filters" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="hf-group">Group</label>
+            <select id="hf-group" name="groupId" class="form-control">
+              <option value="">All groups</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="hf-type">Type</label>
+            <select id="hf-type" name="type" class="form-control">
+              <option value="">Expenses &amp; Settlements</option>
+              <option value="EXPENSE">Expenses only</option>
+              <option value="SETTLEMENT">Settlements only</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="hf-category">Category</label>
+            <select id="hf-category" name="category" class="form-control">
+              <option value="ALL">All categories</option>
+              <option value="FOOD">Food</option>
+              <option value="TRAVEL">Travel</option>
+              <option value="RENT">Rent</option>
+              <option value="OTHER">Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="hf-from">From date</label>
+            <input type="date" id="hf-from" name="fromDate" class="form-control" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="hf-to">To date</label>
+            <input type="date" id="hf-to" name="toDate" class="form-control" />
+          </div>
+        </form>
+
+        <div id="history-list-root">
+          <div class="loading-state"><div class="spinner"></div><p class="text-sm">Loading activity history…</p></div>
+        </div>
+      </main>
+      <div id="footer-mount"></div>
+    </div>
+  </div>
+  <script type="module" src="../js/history.js"></script>
+</body>
+</html>
